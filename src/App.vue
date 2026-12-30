@@ -88,7 +88,7 @@ onMounted(() => {
           <strong>AI 质量管理平台</strong>
           <small>AI QUALITY MANAGEMENT</small>
         </span>
-        <span class="version-tag">v1.20</span>
+        <span class="version-tag">v1.24</span>
       </div>
       <div class="header-meta">
         <span class="meta-date"><AppIcon name="calendar" :size="16" />{{ today }}</span>

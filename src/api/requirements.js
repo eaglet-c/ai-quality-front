@@ -90,3 +90,16 @@ export function submitReviewMeeting(id, conclusion) {
     body: { conclusion }
   })
 }
+
+/**
+ * 手动触发 AI 生成（重新生成）业务模块与测试点。
+ * 生成中 409（约 15 分钟内）；返回 { requirement_id, status, error, module_count, point_count, ... }
+ */
+export function generateTestPoints(id) {
+  return request(`/requirements/${id}/generate-test-points`, { method: 'POST' })
+}
+
+/** 生成状态轮询：无记录时 status="none"；否则 pending/generating/done/failed */
+export function getTestPointGenerationStatus(id) {
+  return request(`/requirements/${id}/test-points-status`)
+}

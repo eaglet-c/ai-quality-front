@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import AppIcon from './AppIcon.vue'
 import RequirementImport from './RequirementImport.vue'
+import TestPointManage from './TestPointManage.vue'
 import { getRequirement, getRequirementStatus } from '../api/requirements'
 
 const props = defineProps({
@@ -94,8 +95,11 @@ function selectStage(index) {
       </header>
     </section>
 
+    <!-- 第 2 步「AI测试点管理」：模块树导航 + 测试点维护（不展示需求分析/评审内容） -->
+    <TestPointManage v-if="step.id === 2" :requirement="requirement" />
+
     <RequirementImport
-      v-if="activeStage === 0"
+      v-else-if="activeStage === 0"
       key="analysis"
       mode="analysis"
       :step="step"
@@ -130,7 +134,8 @@ function selectStage(index) {
 
 /* 嵌入统一卡片内的子组件去掉各自的卡片外壳，保持整体紧凑 */
 .workspace :deep(.import-card),
-.workspace :deep(.analysis-card) {
+.workspace :deep(.analysis-card),
+.workspace :deep(.testpoint-card) {
   background: transparent;
   border: 0;
   border-radius: 0;

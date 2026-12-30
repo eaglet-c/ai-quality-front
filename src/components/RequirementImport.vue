@@ -181,6 +181,8 @@ const REVIEW_TYPE_SUGGESTION = '优化意见' // 存量类型字面量；面板�
 const reviewers = ref([]) // 已通过评审人（按通过先后升序；[] = 无人通过/加载中/加载失败）
 const reviewSubmitting = ref(false)
 const reviewError = ref('')
+const reviewTip = ref('') // 评审通过后的 AI 生成提示（阅后即焚）
+let reviewTipTimer = null
 let reviewersSeq = 0
 const currentUserPassed = ref(false) // 本次点击「评审通过」成功后的即时状态（不依赖名单回刷）
 // 当前登录人是否已通过评审（对勾变绿）：本地即时标记 或 名单回读命中
@@ -376,6 +378,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stopDrag()
   clearTimeout(justSubmittedTimer)
+  clearTimeout(reviewTipTimer)
   proposalLoadSeq += 1 // 作废在途请求
   nextRunSeq += 1 // 卸载后在途保存不再 emit('next')
   reviewersSeq += 1 // 卸载后在途名单请求作废
@@ -448,6 +451,10 @@ async function passReview() {
     currentUserPassed.value = true // 点击后对勾立即变绿（数据库评审信息已由后端更新）
     // 重新拉取名单：loadReviewers 自增 reviewersSeq，自动作废在途的旧名单 GET
     loadReviewers()
+    // 后端已自动触发 AI 生成测试点（test_point_generations），轻提示引导去第 2 步查看
+    reviewTip.value = '已自动触发 AI 生成测试点，请到「AI测试点管理」查看'
+    clearTimeout(reviewTipTimer)
+    reviewTipTimer = setTimeout(() => (reviewTip.value = ''), 6000)
   } catch (err) {
     if (props.requirement?.id !== reqId) return
     reviewError.value = `通过评审失败：${err.message || '请稍后重试'}`
@@ -558,12 +565,36 @@ async function goNext() {
 
 <template>
   <section class="import-card">
-    <!-- 节点横幅：文字标识当前节点；评审模式下同一行内展示评审时间 + 评审对勾 + 已通过评审人 -->
+    <!-- 节点横幅：文字标识当前节点；评审模式下同一行内按序展示 完整性评分（紧跟版本号）+ 评审时间 + 评审对勾 + 已通过评审人 -->
     <div class="stage-banner">
       <AppIcon name="list" :size="15" />
       <strong>{{ isReview ? '在线评审-需求会议评审' : '在线评审-需求分析' }}</strong>
       <span v-if="requirement?.version" class="stage-version">{{ requirement.version }}</span>
       <template v-if="isReview && requirement">
+        <!-- 完整性评分：紧跟版本号后展示，点击查看打分详情（复用分析页评分 chip） -->
+        <button
+          class="tips-score-inline score-chip"
+          :class="[scoreState, { clickable: scoreState === 'scored' || scoreState === 'failed' }]"
+          :disabled="scoreState === 'none' || scoreState === 'scoring'"
+          :title="scoreState === 'scored' || scoreState === 'failed' ? '点击查看打分详情' : ''"
+          @click="scoreOpen = true"
+        >
+          <span>完整性评分</span>
+          <template v-if="scoreState === 'scored'">
+            <strong>{{ requirement.total_score }}<span>分</span></strong>
+            <div class="score-bar"><span :style="{ width: scoreWidth }"></span></div>
+          </template>
+          <template v-else-if="scoreState === 'scoring'">
+            <strong class="score-pending"><AppIcon name="refresh" :size="13" class="spin" />评分中</strong>
+          </template>
+          <template v-else-if="scoreState === 'failed'">
+            <strong class="score-failed">失败</strong>
+          </template>
+          <template v-else>
+            <strong class="score-empty">--<span>分</span></strong>
+          </template>
+        </button>
+
         <span class="stage-sep"></span>
         <span class="stage-time">评审时间：{{ meetingNow }}</span>
         <span class="pass-group">
@@ -584,6 +615,7 @@ async function goNext() {
           </span>
         </span>
         <span v-if="reviewError" class="foot-hint error" role="alert">{{ reviewError }}</span>
+        <span v-if="reviewTip" class="foot-hint ai-tip" role="status">{{ reviewTip }}</span>
       </template>
     </div>
 
@@ -845,7 +877,6 @@ async function goNext() {
     />
 
     <ScoreDetailDialog
-      v-if="!isReview"
       :open="scoreOpen"
       :requirement="requirement"
       @close="scoreOpen = false"
@@ -1336,6 +1367,11 @@ button.tips-score-inline.clickable:hover {
   color: #dc2626;
 }
 
+/* 评审通过后的 AI 生成提示（绿色小字） */
+.foot-hint.ai-tip {
+  color: #15803d;
+}
+
 /* ===== 评审模式：内容列 + 右侧评审面板（仅 .content-panel.review-mode 命中） ===== */
 .content-panel.review-mode {
   display: grid;
@@ -1414,6 +1450,15 @@ button.tips-score-inline.clickable:hover {
 .stage-sep { width: 1px; height: 14px; background: #c9d9fb; flex: none; }
 .stage-time { flex: none; font-size: 11.5px; font-weight: 600; color: #475569; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stage-banner .foot-hint.error { flex: none; }
+/* 评审横幅内的完整性评分 chip：复用分析页样式并压缩尺寸贴合横幅 */
+.stage-banner .tips-score-inline {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 8px;
+}
+.stage-banner .tips-score-inline > span { font-size: 10.5px; }
+.stage-banner .tips-score-inline strong { font-size: 14px; }
+.stage-banner .tips-score-inline .score-bar { width: 44px; height: 4px; }
 
 .pass-group { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; }
 .pass-check-wrap { position: relative; flex: none; display: inline-flex; }

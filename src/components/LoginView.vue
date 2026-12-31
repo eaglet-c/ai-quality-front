@@ -190,7 +190,6 @@ onMounted(refreshCaptcha)
       </form>
 
       <div class="login-foot">
-        <span><AppIcon name="sparkles" :size="13" />智能驱动 · 全程可追溯</span>
         <span class="version">v1.20</span>
       </div>
     </div>
@@ -504,7 +503,7 @@ onMounted(refreshCaptcha)
 .login-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-top: 22px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
@@ -516,10 +515,6 @@ onMounted(refreshCaptcha)
   display: inline-flex;
   align-items: center;
   gap: 5px;
-}
-
-.login-foot .app-icon {
-  color: var(--primary);
 }
 
 .login-foot .version {

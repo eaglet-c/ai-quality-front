@@ -39,7 +39,7 @@ function closeOnMask(event) {
         <div v-if="!detail" class="dialog-state">
           <template v-if="requirement?.status === 'scoring'">
             <p class="state-title">AI 打分中…</p>
-            <p class="state-desc">正在用在线模型 deepseek-v4-flash 进行 3 轮完整性分析并取最低总分，通常需要 3–10 分钟。</p>
+            <p class="state-desc">正在用在线模型 Claude Haiku 5.5 进行 3 轮完整性分析并取最低总分，通常需要 3–10 分钟。</p>
           </template>
           <template v-else>
             <p class="state-title danger">打分失败</p>

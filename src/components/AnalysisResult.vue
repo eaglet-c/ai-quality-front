@@ -61,7 +61,7 @@ const groups = computed(() => [
     items: [
       { label: '需求完整性评分', value: scoreValue.value, tone: 'good', desc: scoreDesc.value },
       { label: '评分维度覆盖', value: detailCount.value, tone: 'info', desc: '完整性 / 业务逻辑 / 清晰度 / 可测试性 / 一致性 / 可实现性 / 证据可追溯性 / AI 专项' },
-      { label: '评分模型', value: modelName.value, tone: 'info', desc: '在线 deepseek-v4-flash · Likert 1–5 锚点 · 维度加权 · 3 轮取最低分' }
+      { label: '评分模型', value: modelName.value, tone: 'info', desc: '在线生成模型 · Likert 1–5 锚点 · 维度加权 · 3 轮取最低分' }
     ]
   },
   {

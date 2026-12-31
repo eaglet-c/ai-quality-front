@@ -111,7 +111,6 @@ onMounted(() => {
             <AppIcon name="chevron-right" :size="14" />
             <strong>{{ currentMenu.crumb }}</strong>
           </div>
-          <span class="workspace-tag"><AppIcon name="sparkles" :size="14" />智能驱动 · 全程可追溯</span>
         </div>
 
         <div v-if="activeMenu === 'agent'" class="agent-layout">
@@ -304,19 +303,6 @@ onMounted(() => {
   color: var(--primary-dark);
 }
 
-.workspace-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid var(--border);
-  color: var(--primary);
-  font-size: 12px;
-  box-shadow: var(--shadow-sm);
-}
-
 .agent-layout {
   flex: 1;
   min-height: 0;
@@ -391,10 +377,6 @@ onMounted(() => {
 @media (max-width: 640px) {
   .meta-date,
   .meta-divider,
-  .workspace-tag {
-    display: none;
-  }
-
   .brand-text strong {
     font-size: 15px;
   }
